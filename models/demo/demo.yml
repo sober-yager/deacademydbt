@@ -37,6 +37,7 @@ models:
     description: "DBT Model for the concat name"
   - name: concat_address
     description: "DBT Model for the concat address"
+ 
 
 sources:
   - name: employee
@@ -79,3 +80,5 @@ sources:
     schema: PUBLIC
     tables:
       - name: SESSION_SRC
+
+ 
