@@ -42,3 +42,12 @@ models:
       +database: DEA_BATCH_SCD2
       +schema: RAW
       +materialized: table
+
+
+
+# scd2 project
+
+vars:
+   target_db: DEA_BATCH_SCD2
+   target_schema: RAW
+   stage_name: DEA_BATCH_SCD2.RAW.DEA_BATCH_SCD2_STAGE
