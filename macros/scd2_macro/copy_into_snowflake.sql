@@ -1,22 +1,17 @@
 {% macro copy_into_snowflake(table_nm) %}
 
--- Delete the data from the copy table before running the copy command
+DELETE FROM
+    {{ var('target_db') }}.{{ var('target_schema') }}.{{ table_nm }};
 
-DELETE FROM {{ var('target_db') }}.{{ var('target_schema') }}.{{ table_nm }};
-
--- Copy the data from the Snowflake external stage to Snowflake table
-
-COPY INTO {{ var('target_db') }}.{{ var('target_schema') }}.{{ table_nm }}
-
-FROM
-(
+COPY INTO
+    {{ var('target_db') }}.{{ var('target_schema') }}.{{ table_nm }}
+    (SOURCE_DATA, SOURCE_FILENAME)
+FROM (
     SELECT
-        $1 AS SOURCE_DATA,
-        METADATA$FILENAME AS SOURCE_FILENAME,
-        CURRENT_TIMESTAMP AS INSERT_DTS
-    FROM @{{ var('stage_name') }}/data/product
+        $1,
+        METADATA$FILENAME
+    FROM @{{ var('stage_name') }}
 )
-
-FILE_FORMAT = (TYPE = PARQUET);
+FILE_FORMAT = (TYPE = JSON);
 
 {% endmacro %}
