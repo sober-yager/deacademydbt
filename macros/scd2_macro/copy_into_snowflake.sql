@@ -1,35 +1,18 @@
 {% macro copy_into_snowflake(table_nm) %}
 
- 
+DELETE FROM
+    {{ var('target_db') }}.{{ var('target_schema') }}.{{ table_nm }};
 
---Delete the data from the copy table before running the copy command
-
-delete from {{var ('DEA_BATCH_SCD2') }}.{{var ('RAW')}}.{{ PRODUCT_CP }};
-
- 
-
---Copy the data from the snowflake external stage to snowflake table
-
-COPY INTO {{var ('DEA_BATCH_SCD2') }}.{{var ('RAW')}}.{{ PRODUCT_CP }}
-
-FROM
-
-(
-
-SELECT
-
-$1 AS SOURCE_DATA,
-
-METADATA$FILENAME AS SOURCE_FILENAME,
-
-CURRENT_TIMESTAMP AS INSERT_DTS
-
-FROM @{{ var('DEA_BATCH_SCD2.RAW.DEA_BATCH_SCD2_STAGE') }}/data/product
-
+COPY INTO
+    {{ var('target_db') }}.{{ var('target_schema') }}.{{ table_nm }}
+    (SOURCE_DATA, SOURCE_FILENAME)
+FROM (
+    SELECT
+        $1,
+        METADATA$FILENAME
+    FROM @{{ var('stage_name') }}/data/product/
 )
-
-FILE_FORMAT = (TYPE = PARQUET);
-
- 
+FILE_FORMAT = (TYPE = PARQUET)
+FORCE = TRUE;
 
 {% endmacro %}
