@@ -5,6 +5,8 @@ models:
       description: "dbt model to create the product raw table"
     - name: product_transformed
       description: "dbt model to create the product transformed table"
+    - name: product_snapshot
+      description: "dbt model to create the product snapshot table"
 
  
 
