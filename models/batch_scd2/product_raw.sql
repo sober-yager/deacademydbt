@@ -1,8 +1,9 @@
 {{
     config(
         materialized = 'incremental',
-        incremental_strategy = 'append',
-        schema = 'RAW',
+incremental_strategy = 'append',
+database = 'DEA_BATCH_SCD2',
+schema = 'RAW',
         pre_hook = [
             "DELETE FROM DEA_BATCH_SCD2.RAW.PRODUCT_CP",
 
