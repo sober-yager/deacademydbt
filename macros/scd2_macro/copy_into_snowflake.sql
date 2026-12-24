@@ -1,35 +1,39 @@
-{% macro copy_into_snowflake(table_nm) %}
+{{
+    config(
+        materialized = 'incremental',
+        incremental_strategy = 'append',
+        pre_hook = "{{ copy_into_snowflake('PRODUCT_CP') }}",
+        schema = 'RAW'
+    )
+}}
 
- 
+WITH product_cp AS (
 
---Delete the data from the copy table before running the copy command
+    SELECT
+        SOURCE_DATA:product_id::INT AS PRODUCT_ID,
+        SOURCE_DATA::VARIANT AS SOURCE_DATA,
+        SOURCE_FILENAME::STRING AS SOURCE_FILENAME,
+        CURRENT_TIMESTAMP()::TIMESTAMP_NTZ AS INSERT_DTS
 
-delete from {{var ('target_db') }}.{{var ('target_schema')}}.{{ table_nm }};
-
- 
-
---Copy the data from the snowflake external stage to snowflake table
-
-COPY INTO {{var ('target_db') }}.{{var ('target_schema')}}.{{ table_nm }}
-
-FROM
-
-(
-
-SELECT
-
-$1 AS SOURCE_DATA,
-
-METADATA$FILENAME AS SOURCE_FILENAME,
-
-CURRENT_TIMESTAMP AS INSERT_DTS
-
-FROM @{{ var('stage_name') }}/data/product
+    FROM {{ source('product', 'PRODUCT_CP') }}
 
 )
 
-FILE_FORMAT = (TYPE = PARQUET);
+SELECT
+    PRODUCT_ID,
+    SOURCE_DATA,
+    SOURCE_FILENAME,
+    INSERT_DTS
+FROM product_cp
 
- 
+{% if is_incremental() %}
 
-{% endmacro %}
+WHERE INSERT_DTS > (
+    SELECT COALESCE(
+        MAX(INSERT_DTS),
+        '1900-01-01'::TIMESTAMP_NTZ
+    )
+    FROM {{ this }}
+)
+
+{% endif %}
