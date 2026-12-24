@@ -74,9 +74,9 @@ FROM product_cp cp
 WHERE NOT EXISTS (
     SELECT 1
     FROM {{ this }} raw
-    WHERE raw.PRODUCT_ID = cp.PRODUCT_ID
-      AND raw.SOURCE_FILENAME = cp.SOURCE_FILENAME
-      AND raw.SOURCE_DATA = cp.SOURCE_DATA
+    WHERE raw.PRODUCT_ID = product_cp.PRODUCT_ID
+      AND raw.SOURCE_FILENAME = product_cp.SOURCE_FILENAME
+      AND raw.SOURCE_DATA = product_cp.SOURCE_DATA
 )
 
 {% endif %}
