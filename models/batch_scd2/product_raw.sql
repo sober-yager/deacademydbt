@@ -23,7 +23,7 @@
 
 WITH product_cp AS (
 
-    SELECT
+    SELECT DISTINCT
         SOURCE_DATA:product_id::INT AS PRODUCT_ID,
         SOURCE_DATA::VARIANT AS SOURCE_DATA,
         SOURCE_FILENAME::STRING AS SOURCE_FILENAME,
@@ -34,20 +34,20 @@ WITH product_cp AS (
 )
 
 SELECT
-    PRODUCT_ID,
-    SOURCE_DATA,
-    SOURCE_FILENAME,
-    INSERT_DTS
-FROM product_cp
+    cp.PRODUCT_ID,
+    cp.SOURCE_DATA,
+    cp.SOURCE_FILENAME,
+    cp.INSERT_DTS
+FROM product_cp cp
 
 {% if is_incremental() %}
 
-WHERE INSERT_DTS > (
-    SELECT COALESCE(
-        MAX(INSERT_DTS),
-        '1900-01-01'::TIMESTAMP_NTZ
-    )
-    FROM {{ this }}
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM {{ this }} raw
+    WHERE raw.PRODUCT_ID = cp.PRODUCT_ID
+      AND raw.SOURCE_FILENAME = cp.SOURCE_FILENAME
+      AND raw.SOURCE_DATA = cp.SOURCE_DATA
 )
 
 {% endif %}
