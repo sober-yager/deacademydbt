@@ -29,7 +29,7 @@ FROM @{{ var('stage_name') }}/data/product
 )
 
 FILE_FORMAT = (TYPE = PARQUET);
-
+FORCE = TRUE;
  
 
 {% endmacro %}
